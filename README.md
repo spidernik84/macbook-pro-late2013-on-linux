@@ -73,6 +73,17 @@ I set the antenna settings to "automatic" and the laptop is now connecting. I ha
 
 While the trackpad's support of MacOS is hard to beat, it's possible to make the whole experience a bit less painful.
 
+## Three-fingers drag
+
+On your laptop trackpad, one finger lets you move the pointer, while two fingers let you scroll.
+A third, not enabled by default mode, is three-fingers drag. As the name suggests, when using three fingers you can drag windows around, resize stuff, and so forth. All without tapping or clicking.
+Eloquently described here:
+https://www.junian.dev/blog/macos-three-finger-drag-window/
+
+To enable it, just install this convenient shim https://github.com/joaodriessen/enable-3fg-drag
+
+For sway, install it with `./install.sh --method global`
+
 ## Firefox
 
 Apply AveYo's tuning of Firefox scrolling
