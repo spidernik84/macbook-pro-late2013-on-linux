@@ -1,4 +1,4 @@
-STATUS: rework in progress. I am now using swaywm and switched to TLP, thus removing the need for certain scripts I initially made.
+**STATUS**: rework in progress. I am now using swaywm and switched to TLP, thus removing the need for certain scripts I initially made. The findings below are still valid.
 
 This repository contains a collection of steps to apply after installing Archlinux or EndeavorOS on a Macbook Pro Late 2013.
 While the laptop basically works out of the box, certain changes are necessary mostly for power and thermal management.
@@ -84,6 +84,76 @@ To enable it, just install this convenient shim https://github.com/joaodriessen/
 
 For sway, install it with `./install.sh --method global`
 
+## Disable Touchpad While Typing in Sway
+
+The touchpad is identified as an external usb device, which somehow leads libinput to skip Disable While Typing altogether.
+The fix is to force UDEV to identify the touchpad as internal.
+
+To verify whether this is the case use swaymsg. The parameters `dwt` and `dwtp` should be absent:
+
+```
+❯ swaymsg -t get_inputs --raw | jq '.[] | select(.type=="touchpad")'
+{
+  "identifier": "1452:601:bcm5974",
+  "name": "bcm5974",
+  "type": "touchpad",
+  "scroll_factor": 0.40000000596046448,
+  "libinput": {
+    "send_events": "enabled",
+    "tap": "enabled",
+    "tap_button_map": "lrm",
+    "tap_drag": "enabled",
+    "tap_drag_lock": "enabled",
+    "accel_speed": 0.0,
+    "accel_profile": "adaptive",
+    "natural_scroll": "enabled",
+    "left_handed": "disabled",
+    "click_method": "clickfinger",
+    "clickfinger_button_map": "lrm",
+    "middle_emulation": "disabled",
+    "scroll_method": "two_finger"
+  },
+  "vendor": 1452,
+  "product": 601
+}
+```
+To fix, add the file `/etc/udev/hwdb.d/61-bcm5974-internal.hwdb` with the contents below. Then reboot, so everything is picked up:
+
+```
+touchpad:usb:v05acp0259:*
+ ID_INPUT_TOUCHPAD_INTEGRATION=internal
+```
+
+After reboot, verify with swaymsg. You will see the two parameters `dwt` and `dwtp` appear. Disable while typing should work.
+
+```
+❯ swaymsg -t get_inputs --raw | jq '.[] | select(.type=="touchpad")'
+{
+  "identifier": "1452:601:bcm5974",
+  "name": "bcm5974",
+  "type": "touchpad",
+  "scroll_factor": 0.40000000596046448,
+  "libinput": {
+    "send_events": "enabled",
+    "tap": "enabled",
+    "tap_button_map": "lrm",
+    "tap_drag": "enabled",
+    "tap_drag_lock": "enabled",
+    "accel_speed": 0.0,
+    "accel_profile": "adaptive",
+    "natural_scroll": "enabled",
+    "left_handed": "disabled",
+    "click_method": "clickfinger",
+    "clickfinger_button_map": "lrm",
+    "middle_emulation": "disabled",
+    "scroll_method": "two_finger",
+    "dwt": "enabled",
+    "dwtp": "enabled"
+  },
+  "vendor": 1452,
+  "product": 601
+}
+```
 ## Firefox
 
 Apply AveYo's tuning of Firefox scrolling
